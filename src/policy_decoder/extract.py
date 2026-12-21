@@ -41,8 +41,15 @@ def parse_json(text: str) -> dict:
     return json.loads(m.group(0))
 
 
-def extract(pages: list[Page], fields: list[dict], llm: LLM) -> list[Finding]:
-    data = parse_json(llm.complete(build_prompt(pages, fields)))
+def build_rag_prompt(context: str, fields: list[dict]) -> str:
+    fl = "\n".join(f"- {f['id']}: {f['label']} - {f['description']}" for f in fields)
+    return PROMPT.format(fields=fl, policy=context + "\n\n(Only excerpts are shown. If a field is not in the excerpts, use null.)")
+
+
+def extract(pages: list[Page], fields: list[dict], llm: LLM, context: str | None = None) -> list[Finding]:
+    """context=None sends the whole policy; otherwise only the retrieved excerpts (RAG mode)."""
+    prompt = build_prompt(pages, fields) if context is None else build_rag_prompt(context, fields)
+    data = parse_json(llm.complete(prompt))
     by_page = {p.num: p.text for p in pages}
     out = []
     for f in fields:

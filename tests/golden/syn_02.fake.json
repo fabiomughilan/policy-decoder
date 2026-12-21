@@ -1,0 +1,52 @@
+{
+  "sum_insured": {
+    "value": "3,00,000",
+    "quote": "Cover amount: Rs. 3,00,000 annually.",
+    "page": 1
+  },
+  "premium": {
+    "value": "10,300",
+    "quote": "Premium payable: Rs. 10,300 each year.",
+    "page": 1
+  },
+  "free_look": {
+    "value": "30-day",
+    "quote": "A 30-day free-look period applies from receipt of the policy.",
+    "page": 1
+  },
+  "waiting_initial": {
+    "value": "90-day",
+    "quote": "A 90-day initial waiting period applies, except for accidental injury.",
+    "page": 2
+  },
+  "waiting_pre_existing": {
+    "value": "36 months",
+    "quote": "Waiting period for pre-existing conditions: 36 months.",
+    "page": 2
+  },
+  "co_pay": {
+    "value": "15%",
+    "quote": "Co-payment: 15% on all claims.",
+    "page": 3
+  },
+  "room_rent_limit": {
+    "value": "Rs. 5,000",
+    "quote": "Hospital room charges are capped at Rs. 5,000 per day.",
+    "page": 3
+  },
+  "exclusions": {
+    "value": "self-inflicted injury",
+    "quote": "We do not pay for self-inflicted injury, cosmetic surgery and adventure sports injuries.",
+    "page": 4
+  },
+  "claim_process": {
+    "value": "24 hours",
+    "quote": "Claim intimation must reach us within 24 hours of emergency admission.",
+    "page": 4
+  },
+  "sub_limits": {
+    "value": null,
+    "quote": null,
+    "page": null
+  }
+}

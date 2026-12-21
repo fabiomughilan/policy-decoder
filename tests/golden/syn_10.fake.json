@@ -1,0 +1,52 @@
+{
+  "sum_insured": {
+    "value": "20,00,000",
+    "quote": "Cover amount: Rs. 20,00,000 annually.",
+    "page": 1
+  },
+  "premium": {
+    "value": "28,900",
+    "quote": "Premium payable: Rs. 28,900 each year.",
+    "page": 1
+  },
+  "free_look": {
+    "value": "15-day",
+    "quote": "A 15-day free-look period applies from receipt of the policy.",
+    "page": 1
+  },
+  "waiting_initial": {
+    "value": "45-day",
+    "quote": "A 45-day initial waiting period applies, except for accidental injury.",
+    "page": 2
+  },
+  "waiting_pre_existing": {
+    "value": "24 months",
+    "quote": "Waiting period for pre-existing conditions: 24 months.",
+    "page": 2
+  },
+  "co_pay": {
+    "value": "15%",
+    "quote": "Co-payment: 15% on all claims.",
+    "page": 3
+  },
+  "exclusions": {
+    "value": "war and nuclear risks",
+    "quote": "We do not pay for war and nuclear risks, adventure sports injuries and self-inflicted injury.",
+    "page": 4
+  },
+  "claim_process": {
+    "value": "48 hours",
+    "quote": "Claim intimation must reach us within 48 hours of emergency admission.",
+    "page": 4
+  },
+  "room_rent_limit": {
+    "value": null,
+    "quote": null,
+    "page": null
+  },
+  "sub_limits": {
+    "value": null,
+    "quote": null,
+    "page": null
+  }
+}

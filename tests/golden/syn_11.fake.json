@@ -1,0 +1,52 @@
+{
+  "sum_insured": {
+    "value": "15,00,000",
+    "quote": "Sum Insured: Rs. 15,00,000 per policy year.",
+    "page": 1
+  },
+  "premium": {
+    "value": "8,200",
+    "quote": "Premium: Rs. 8,200 per year, payable annually.",
+    "page": 1
+  },
+  "free_look": {
+    "value": "30 days",
+    "quote": "Free-look period: You may cancel within 30 days of receiving this policy for a refund of premium.",
+    "page": 1
+  },
+  "waiting_initial": {
+    "value": "15 days",
+    "quote": "Initial waiting period: Claims arising within the first 15 days of the policy are not payable, except those caused by an accident.",
+    "page": 2
+  },
+  "waiting_pre_existing": {
+    "value": "24 months",
+    "quote": "Pre-existing diseases are covered only after 24 months of continuous coverage.",
+    "page": 2
+  },
+  "room_rent_limit": {
+    "value": "Rs. 5,000",
+    "quote": "Room rent is limited to Rs. 5,000 per day for a normal room.",
+    "page": 3
+  },
+  "sub_limits": {
+    "value": "Rs. 30,000",
+    "quote": "Cataract surgery is limited to Rs. 30,000 per eye.",
+    "page": 3
+  },
+  "exclusions": {
+    "value": "self-inflicted injury",
+    "quote": "We do not pay for self-inflicted injury, adventure sports injuries and cosmetic surgery.",
+    "page": 4
+  },
+  "claim_process": {
+    "value": "48 hours",
+    "quote": "Intimate us within 48 hours of an emergency hospitalization.",
+    "page": 4
+  },
+  "co_pay": {
+    "value": null,
+    "quote": null,
+    "page": null
+  }
+}

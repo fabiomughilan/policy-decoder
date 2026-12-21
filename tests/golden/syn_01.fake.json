@@ -1,0 +1,52 @@
+{
+  "sum_insured": {
+    "value": "20,00,000",
+    "quote": "Sum Insured: Rs. 20,00,000 per policy year.",
+    "page": 1
+  },
+  "premium": {
+    "value": "10,800",
+    "quote": "Premium: Rs. 10,800 per year, payable annually.",
+    "page": 1
+  },
+  "free_look": {
+    "value": "15 days",
+    "quote": "Free-look period: You may cancel within 15 days of receiving this policy for a refund of premium.",
+    "page": 1
+  },
+  "waiting_initial": {
+    "value": "15 days",
+    "quote": "Initial waiting period: Claims arising within the first 15 days of the policy are not payable, except those caused by an accident.",
+    "page": 2
+  },
+  "waiting_pre_existing": {
+    "value": "2 years",
+    "quote": "Pre-existing diseases are covered only after 2 years of continuous coverage.",
+    "page": 2
+  },
+  "co_pay": {
+    "value": "10%",
+    "quote": "A co-payment of 10% applies to every claim.",
+    "page": 3
+  },
+  "room_rent_limit": {
+    "value": "1% of the Sum Insured",
+    "quote": "Room rent is limited to 1% of the Sum Insured per day for a normal room.",
+    "page": 3
+  },
+  "exclusions": {
+    "value": "war and nuclear risks",
+    "quote": "We do not pay for war and nuclear risks, cosmetic surgery and treatment outside India.",
+    "page": 4
+  },
+  "claim_process": {
+    "value": "48 hours",
+    "quote": "Intimate us within 48 hours of an emergency hospitalization.",
+    "page": 4
+  },
+  "sub_limits": {
+    "value": null,
+    "quote": null,
+    "page": null
+  }
+}

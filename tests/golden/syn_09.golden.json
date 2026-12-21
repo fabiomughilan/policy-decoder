@@ -1,0 +1,16 @@
+{
+  "policy": "data/synthetic/syn_09.txt",
+  "synthetic": true,
+  "expected": {
+    "sum_insured": "15,00,000",
+    "premium": "14,300",
+    "free_look": "15-day",
+    "waiting_initial": "15-day",
+    "waiting_pre_existing": "48 months",
+    "co_pay": "15%",
+    "room_rent_limit": "Rs. 5,000",
+    "sub_limits": "Rs. 30,000",
+    "exclusions": "treatment outside India",
+    "claim_process": "48 hours"
+  }
+}

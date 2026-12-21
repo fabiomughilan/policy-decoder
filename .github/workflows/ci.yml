@@ -11,5 +11,7 @@ jobs:
       - run: pytest -q
       - name: Golden eval (offline replay)
         run: PYTHONPATH=src python -m policy_decoder.eval
+      - name: Regression report (demo, offline)
+        run: PYTHONPATH=src python experiments/regression.py
   # Live eval against the real model is manual: set ANTHROPIC_API_KEY and run
   #   PYTHONPATH=src python -m policy_decoder.eval --live

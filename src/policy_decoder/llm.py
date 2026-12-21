@@ -25,7 +25,7 @@ class AnthropicLLM:
         load_env()
         base, key = os.environ.get("LLM_BASE_URL"), os.environ.get("LLM_API_KEY")
         # Custom Anthropic-compatible endpoint if LLM_BASE_URL is set; otherwise the default Anthropic API.
-        self.client = anthropic.Anthropic(base_url=base, api_key=key) if base else anthropic.Anthropic()
+        self.client = anthropic.Anthropic(base_url=base, api_key=key, timeout=120) if base else anthropic.Anthropic(timeout=120)
         self.model = model or os.environ.get("LLM_MODEL", "claude-opus-5-5")
 
     def complete(self, prompt: str) -> str:
@@ -43,3 +43,14 @@ class FakeLLM:
 
     def complete(self, prompt: str) -> str:
         return self.answer
+
+
+class ScriptedLLM:
+    """Returns answers in order (the last one repeats). Records prompts. For testing multi-call flows."""
+    def __init__(self, answers: list):
+        self.answers = [a if isinstance(a, str) else json.dumps(a) for a in answers]
+        self.prompts: list[str] = []
+
+    def complete(self, prompt: str) -> str:
+        self.prompts.append(prompt)
+        return self.answers[min(len(self.prompts) - 1, len(self.answers) - 1)]

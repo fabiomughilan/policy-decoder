@@ -1,0 +1,16 @@
+{
+  "policy": "data/synthetic/syn_03.txt",
+  "synthetic": true,
+  "expected": {
+    "sum_insured": "15,00,000",
+    "premium": "24,200",
+    "free_look": "15 days",
+    "waiting_initial": "30 days",
+    "waiting_pre_existing": "24 months",
+    "co_pay": "20%",
+    "room_rent_limit": "2% of the Sum Insured",
+    "sub_limits": "Rs. 60,000",
+    "exclusions": "war and nuclear risks",
+    "claim_process": "48 hours"
+  }
+}

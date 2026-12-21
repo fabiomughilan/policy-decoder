@@ -1,0 +1,16 @@
+{
+  "policy": "data/synthetic/syn_07.txt",
+  "synthetic": true,
+  "expected": {
+    "sum_insured": "3,00,000",
+    "premium": "10,400",
+    "free_look": "30 days",
+    "waiting_initial": "90 days",
+    "waiting_pre_existing": "3 years",
+    "co_pay": "20%",
+    "room_rent_limit": "2% of the Sum Insured",
+    "sub_limits": null,
+    "exclusions": "cosmetic surgery",
+    "claim_process": "72 hours"
+  }
+}

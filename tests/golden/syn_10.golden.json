@@ -1,0 +1,16 @@
+{
+  "policy": "data/synthetic/syn_10.txt",
+  "synthetic": true,
+  "expected": {
+    "sum_insured": "20,00,000",
+    "premium": "28,900",
+    "free_look": "15-day",
+    "waiting_initial": "45-day",
+    "waiting_pre_existing": "24 months",
+    "co_pay": "15%",
+    "room_rent_limit": null,
+    "sub_limits": null,
+    "exclusions": "war and nuclear risks",
+    "claim_process": "48 hours"
+  }
+}

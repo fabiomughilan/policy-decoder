@@ -1,0 +1,16 @@
+{
+  "policy": "data/synthetic/syn_11.txt",
+  "synthetic": true,
+  "expected": {
+    "sum_insured": "15,00,000",
+    "premium": "8,200",
+    "free_look": "30 days",
+    "waiting_initial": "15 days",
+    "waiting_pre_existing": "24 months",
+    "co_pay": null,
+    "room_rent_limit": "Rs. 5,000",
+    "sub_limits": "Rs. 30,000",
+    "exclusions": "self-inflicted injury",
+    "claim_process": "48 hours"
+  }
+}

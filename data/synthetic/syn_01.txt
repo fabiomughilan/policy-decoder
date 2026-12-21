@@ -1,0 +1,25 @@
+=== PAGE 1 ===
+Rider note: Under the optional personal accident rider the sum insured is Rs. 2,00,000.
+Free-look period: You may cancel within 15 days of receiving this policy for a refund of premium.
+Premium: Rs. 10,800 per year, payable annually.
+SYNTHETIC HEALTH POLICY #01 (generated for testing, not a real product)
+Portability: You may apply to port this policy to another insurer at least 45 days before renewal, subject to underwriting.
+Sum Insured: Rs. 20,00,000 per policy year.
+
+=== PAGE 2 ===
+Initial waiting period: Claims arising within the first 15 days of the policy are not payable, except those caused by an accident.
+Pre-existing diseases are covered only after 2 years of continuous coverage.
+Cancellation: We may cancel for fraud by giving 30 days written notice.
+Portability: You may apply to port this policy to another insurer at least 45 days before renewal, subject to underwriting.
+
+=== PAGE 3 ===
+A co-payment of 10% applies to every claim.
+Cancellation: We may cancel for fraud by giving 30 days written notice.
+Definitions: 'Hospital' means an institution registered under applicable law with qualified nursing staff round the clock.
+Room rent is limited to 1% of the Sum Insured per day for a normal room.
+
+=== PAGE 4 ===
+Network hospitals: Cashless treatment is available at network hospitals; the list is updated on our website.
+Grievance redressal: Write to our grievance officer; unresolved complaints may be taken to the insurance ombudsman.
+We do not pay for war and nuclear risks, cosmetic surgery and treatment outside India.
+Intimate us within 48 hours of an emergency hospitalization.

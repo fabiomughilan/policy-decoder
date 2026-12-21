@@ -47,3 +47,27 @@ PYTHONPATH=src python -m uvicorn policy_decoder.web.app:app --port 8000
 Pages: `/` landing, `/decode` upload + cited results, `/compare`, `/dashboard` (eval).
 "Try the sample" buttons use recorded answers (no API key, no cost). Real uploads need `.env` (see `.env.example`).
 Designed on Superdesign; limits: no scanned-PDF OCR, no auth or rate limiting, so do not expose it publicly with a paid API key as-is.
+
+## Agent tooling, retrieval and evaluation
+
+**MCP server** (`src/policy_decoder/mcp_server.py`) exposes `list_fields`, `decode_policy` and `compare_policies` to any MCP client.
+File access is limited to `POLICY_DIR` (default `data/`), only `.pdf`/`.txt` up to 20 MB, transient model errors are retried with
+exponential backoff (`retry.py`), and failures come back as clear tool errors without stack traces or secrets.
+```
+PYTHONPATH=src python -m policy_decoder.mcp_server        # stdio transport
+```
+
+**Graph** (`graph.py`): `ingest -> [retrieve] -> extract -> (unverified facts?) -> repair -> report`. The repair loop re-asks the model
+only about facts whose quote is not on the cited page, at most `max_repairs` times; anything still unproven stays flagged UNVERIFIED.
+
+**Retrieval** (`retrieval.py`): page-aware chunking, Chroma vector store, two embedders (`hash` offline baseline, `minilm` real sentence
+embeddings). `Config(mode="rag")` sends the model only the retrieved excerpts. The default is still `mode="full"` (whole policy).
+Chunking/embedding results: [docs/CHUNKING_REPORT.md](docs/CHUNKING_REPORT.md) (`python experiments/chunking.py`).
+
+**Evaluation**: 13 golden policies (1 hand-written + 12 synthetic from `tools/make_synthetic.py`). Synthetic policies are template-based,
+so they test plumbing and robustness, not real-world accuracy; see [docs/LABELING.md](docs/LABELING.md) for adding real public policies.
+`python experiments/regression.py` writes a before/after diff with a cause label per regression (agent / grounding / data).
+The committed report is a **demo** against a simulated degraded model; use `--live-model <name>` for a real model comparison.
+
+**Not done yet:** OAuth, a workflow engine (Temporal/Airflow), real-policy accuracy numbers, and a measured minilm-vs-hash comparison
+(needs a model download). The web app and CLI do not expose RAG mode yet.
