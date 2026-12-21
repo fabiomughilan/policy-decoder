@@ -1,0 +1,25 @@
+@prefix ins:  <http://example.org/insurance#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+ins:Field a rdfs:Class .
+
+ins:sum_insured a ins:Field ; ins:betterWhen "higher" ; rdfs:label "Sum insured" ;
+    ins:description "Maximum amount the insurer pays per policy year." ; ins:synonym "coverage amount", "cover limit" .
+ins:premium a ins:Field ; ins:betterWhen "lower" ; rdfs:label "Premium" ;
+    ins:description "Amount the policyholder pays and how often." ; ins:synonym "price", "installment" .
+ins:waiting_initial a ins:Field ; ins:betterWhen "lower" ; rdfs:label "Initial waiting period" ;
+    ins:description "Days after start when most claims are not payable (excluding accidents)." ; ins:synonym "cooling period" .
+ins:waiting_pre_existing a ins:Field ; ins:betterWhen "lower" ; rdfs:label "Pre-existing disease waiting period" ;
+    ins:description "Time before conditions that existed at purchase are covered." ; ins:synonym "PED waiting", "pre-existing conditions" .
+ins:co_pay a ins:Field ; ins:betterWhen "lower" ; rdfs:label "Co-payment" ;
+    ins:description "Percentage of each claim the policyholder must pay." ; ins:synonym "copay", "co-pay" .
+ins:room_rent_limit a ins:Field ; rdfs:label "Room rent limit" ;
+    ins:description "Cap on daily hospital room charges; can reduce other payouts proportionally." ; ins:synonym "room cap", "room category" .
+ins:sub_limits a ins:Field ; rdfs:label "Sub-limits" ;
+    ins:description "Lower caps for specific treatments or items inside the sum insured." ; ins:synonym "disease-wise limits", "capping" .
+ins:exclusions a ins:Field ; rdfs:label "Key exclusions" ;
+    ins:description "Situations or treatments the policy does not pay for." ; ins:synonym "not covered", "permanent exclusions" .
+ins:claim_process a ins:Field ; rdfs:label "Claim process and deadlines" ;
+    ins:description "How and how fast a claim must be intimated and documented." ; ins:synonym "intimation", "claim procedure" .
+ins:free_look a ins:Field ; ins:betterWhen "higher" ; rdfs:label "Free-look period" ;
+    ins:description "Window after purchase to cancel for a refund." ; ins:synonym "cancellation window" .

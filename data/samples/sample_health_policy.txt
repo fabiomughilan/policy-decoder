@@ -1,0 +1,26 @@
+=== PAGE 1 ===
+EXAMPLE HEALTH SHIELD POLICY (synthetic document for testing, not a real product)
+Insurer: Northwind Mutual Insurance Ltd.
+Sum Insured: Rs. 5,00,000 per policy year.
+Premium: Rs. 12,400 per year, payable annually.
+Free-look period: You may cancel within 15 days of receiving this policy for a refund of premium, less proportionate risk charges.
+
+=== PAGE 2 ===
+Waiting Periods
+Initial waiting period: Claims arising within the first 30 days of the policy are not payable, except those caused by an accident.
+Pre-existing diseases are covered only after 36 months of continuous coverage.
+
+Co-payment
+A co-payment of 20% applies to every claim for insured persons aged 61 years and above.
+
+=== PAGE 3 ===
+Limits
+Room rent is limited to 1% of the Sum Insured per day for a normal room. If you choose a higher room category, all other expenses are reduced in the same proportion.
+Cataract surgery is limited to Rs. 25,000 per eye. Knee replacement is limited to Rs. 1,50,000.
+
+=== PAGE 4 ===
+Permanent Exclusions
+We do not pay for cosmetic surgery, dental treatment unless caused by an accident, injury from adventure sports, and treatment taken outside India.
+
+Claims
+Intimate us within 48 hours of an emergency hospitalization, or 3 days before a planned admission. Submit all documents within 15 days of discharge.

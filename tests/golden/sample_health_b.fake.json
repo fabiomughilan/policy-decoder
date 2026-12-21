@@ -1,0 +1,12 @@
+{
+  "sum_insured": {"value": "Rs. 10,00,000 per policy year", "quote": "Sum Insured: Rs. 10,00,000 per policy year.", "page": 1},
+  "premium": {"value": "Rs. 14,900 per year", "quote": "Premium: Rs. 14,900 per year, payable annually.", "page": 1},
+  "waiting_initial": {"value": "30 days (accidents excepted)", "quote": "Claims arising within the first 30 days of the policy are not payable, except those caused by an accident.", "page": 2},
+  "waiting_pre_existing": {"value": "24 months", "quote": "Pre-existing diseases are covered only after 24 months of continuous coverage.", "page": 2},
+  "co_pay": {"value": "10% on every claim", "quote": "A co-payment of 10% applies to every claim.", "page": 2},
+  "room_rent_limit": {"value": null, "quote": null, "page": null},
+  "sub_limits": {"value": null, "quote": null, "page": null},
+  "exclusions": {"value": "cosmetic surgery, self-inflicted injury, treatment outside India", "quote": "We do not pay for cosmetic surgery, self-inflicted injury and treatment taken outside India.", "page": 3},
+  "claim_process": {"value": "Notify within 24 hours of emergency hospitalization", "quote": "Notify us within 24 hours of an emergency hospitalization.", "page": 3},
+  "free_look": {"value": "30 days", "quote": "You may cancel within 30 days of receiving this policy for a refund of premium, less stamp duty.", "page": 1}
+}

@@ -1,0 +1,12 @@
+{
+  "sum_insured": {"value": "Rs. 5,00,000 per policy year", "quote": "Sum Insured: Rs. 5,00,000 per policy year.", "page": 1},
+  "premium": {"value": "Rs. 12,400 per year", "quote": "Premium: Rs. 12,400 per year, payable annually.", "page": 1},
+  "waiting_initial": {"value": "30 days (accidents excepted)", "quote": "Claims arising within the first 30 days of the policy are not payable, except those caused by an accident.", "page": 2},
+  "waiting_pre_existing": {"value": "36 months", "quote": "Pre-existing diseases are covered only after 36 months of continuous coverage.", "page": 2},
+  "co_pay": {"value": "20% for insured aged 61+", "quote": "A co-payment of 20% applies to every claim for insured persons aged 61 years and above.", "page": 2},
+  "room_rent_limit": {"value": "1% of the Sum Insured per day", "quote": "Room rent is limited to 1% of the Sum Insured per day for a normal room.", "page": 3},
+  "sub_limits": {"value": "Cataract Rs. 25,000 per eye; knee replacement Rs. 1,50,000", "quote": "Cataract surgery is limited to Rs. 25,000 per eye. Knee replacement is limited to Rs. 1,50,000.", "page": 3},
+  "exclusions": {"value": "cosmetic surgery, dental (unless accident), adventure sports, treatment outside India", "quote": "We do not pay for cosmetic surgery, dental treatment unless caused by an accident, injury from adventure sports, and treatment taken outside India.", "page": 4},
+  "claim_process": {"value": "Intimate within 48 hours (emergency); documents within 15 days of discharge", "quote": "Intimate us within 48 hours of an emergency hospitalization, or 3 days before a planned admission.", "page": 4},
+  "free_look": {"value": "15 days", "quote": "You may cancel within 15 days of receiving this policy for a refund of premium, less proportionate risk charges.", "page": 1}
+}

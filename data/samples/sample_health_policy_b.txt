@@ -1,0 +1,16 @@
+=== PAGE 1 ===
+EXAMPLE FAMILY CARE POLICY (synthetic document for testing, not a real product)
+Insurer: Contoso Assurance Co.
+Sum Insured: Rs. 10,00,000 per policy year.
+Premium: Rs. 14,900 per year, payable annually.
+Free-look period: You may cancel within 30 days of receiving this policy for a refund of premium, less stamp duty.
+
+=== PAGE 2 ===
+Waiting Periods
+Initial waiting period: Claims arising within the first 30 days of the policy are not payable, except those caused by an accident.
+Pre-existing diseases are covered only after 24 months of continuous coverage.
+A co-payment of 10% applies to every claim.
+
+=== PAGE 3 ===
+We do not pay for cosmetic surgery, self-inflicted injury and treatment taken outside India.
+Notify us within 24 hours of an emergency hospitalization.
