@@ -1,0 +1,12 @@
+.env
+.claude
+.superdesign
+.github
+docs
+experiments
+tools
+tests/*.py
+tests/__pycache__
+**/__pycache__
+.pytest_cache
+node_modules

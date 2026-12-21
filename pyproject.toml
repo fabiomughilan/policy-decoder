@@ -2,6 +2,11 @@
 name = "policy-decoder"
 version = "0.1.0"
 requires-python = ">=3.10"
+# Runtime deps (Vercel installs these). Keep in sync with requirements.txt.
+dependencies = ["anthropic", "pypdf", "rdflib", "langgraph", "fastapi", "uvicorn", "python-multipart"]
+
+[project.optional-dependencies]
+dev = ["pytest", "httpx", "chromadb", "mcp>=2"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

@@ -12,7 +12,7 @@ Educational only; not insurance advice. Use public or synthetic documents, never
 
 ## Run
 ```
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 set ANTHROPIC_API_KEY=...        (PowerShell: $env:ANTHROPIC_API_KEY="...")
 set PYTHONPATH=src
 python -m policy_decoder.cli data/samples/sample_health_policy.txt
@@ -41,7 +41,7 @@ The ontology's `betterWhen` hint only adds a neutral note such as "lower is usua
 
 ## Web app
 ```
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 PYTHONPATH=src python -m uvicorn policy_decoder.web.app:app --port 8000
 ```
 Pages: `/` landing, `/decode` upload + cited results, `/compare`, `/dashboard` (eval).

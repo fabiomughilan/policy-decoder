@@ -1,11 +1,8 @@
+# Runtime dependencies for the web app (what gets deployed). Dev/test extras are in requirements-dev.txt.
 anthropic
 pypdf
 rdflib
 langgraph
-pytest
 fastapi
 uvicorn
 python-multipart
-httpx
-mcp>=2
-chromadb

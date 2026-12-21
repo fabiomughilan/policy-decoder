@@ -1,8 +1,9 @@
 """Web app: serves the designed pages and a small JSON API around the Policy Decoder pipeline."""
-import json, os, tempfile
+import hmac, json, os, tempfile, time
+from collections import defaultdict, deque
 from dataclasses import asdict
 from pathlib import Path
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -22,6 +23,44 @@ ALLOWED = {".pdf", ".txt"}
 
 load_env()
 app = FastAPI(title="Policy Decoder")
+
+# --- Access control for endpoints that spend model credits -------------------------------------------------
+# APP_PASSWORD set  -> live endpoints need header X-App-Password. Unset: open locally, but disabled on Vercel.
+# Limits are in memory per server instance (best effort on serverless; also set a spend cap at the provider).
+_hits: dict[str, deque] = defaultdict(deque)
+
+
+def _limited(bucket: str, limit: int, window: float) -> bool:
+    now, q = time.time(), _hits[bucket]
+    while q and now - q[0] > window:
+        q.popleft()
+    if len(q) >= limit:
+        return True
+    q.append(now)
+    return False
+
+
+def _client_ip(request: Request) -> str:
+    fwd = request.headers.get("x-forwarded-for", "")
+    return fwd.split(",")[0].strip() or (request.client.host if request.client else "unknown")
+
+
+def guard(weight_limit_env: str = "RATE_PER_HOUR", default: int = 10):
+    def dep(request: Request):
+        pw = os.environ.get("APP_PASSWORD")
+        ip = _client_ip(request)
+        if not pw:
+            if os.environ.get("VERCEL"):
+                raise HTTPException(503, "Live decoding is turned off on this deployment (no password configured). Use the sample buttons.")
+        else:
+            if len([t for t in _hits["bad:" + ip] if time.time() - t < 900]) >= 8:
+                raise HTTPException(429, "Too many wrong passwords. Try again in 15 minutes.")
+            if not hmac.compare_digest(request.headers.get("x-app-password", "").encode(), pw.encode()):
+                _hits["bad:" + ip].append(time.time())
+                raise HTTPException(401, "Password required.")
+        if _limited("use:" + ip, int(os.environ.get(weight_limit_env, default)), 3600):
+            raise HTTPException(429, "Hourly limit reached. Please try again later.")
+    return Depends(dep)
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 
 
@@ -43,6 +82,7 @@ HEAD = """<meta charset="UTF-8"><meta name="viewport" content="width=device-widt
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>window.authFetch=async(u,o={})=>{const h=new Headers(o.headers||{});const pw=sessionStorage.getItem('pd_pw');if(pw)h.set('X-App-Password',pw);let r=await fetch(u,{...o,headers:h});if(r.status===401){const p=prompt('This action uses paid AI credits. Enter the access password:');if(p){sessionStorage.setItem('pd_pw',p);h.set('X-App-Password',p);r=await fetch(u,{...o,headers:h});}}return r;}</script>
 <script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']},colors:{bg:'#F6F8FB',surface:'#FFFFFF',border:'#E3E8EF',ink:'#0E1F3A',muted:'#5B6B82',primary:{DEFAULT:'#1F5EFF',hover:'#1849CC',tint:'#EAF0FF'},verified:{text:'#0F7A55',bg:'#E6F5EE'},unverified:{text:'#A15C07',bg:'#FDF1DC'},different:{text:'#1F5EFF',bg:'#EAF0FF'},neutral:{text:'#5B6B82',bg:'#EEF1F5'},error:'#C2362B'},boxShadow:{card:'0 1px 2px rgba(14,31,58,0.06), 0 4px 16px rgba(14,31,58,0.05)'},borderRadius:{card:'14px',input:'10px',badge:'999px'}}}}</script>
 <link rel="stylesheet" href="/static/theme.css"><script src="/static/motion.js" defer></script>
 <style>body{font-family:'Inter',sans-serif;background:#F6F8FB;color:#0E1F3A}.tabular-nums{font-variant-numeric:tabular-nums}:focus-visible{outline:2px solid #1F5EFF;outline-offset:2px}</style>"""
@@ -122,7 +162,7 @@ def findings_json(findings):
 
 
 @app.post("/api/decode")
-async def api_decode(file: UploadFile = File(...)):
+async def api_decode(file: UploadFile = File(...), _=guard()):
     path = await save_upload(file)
     try:
         findings = run_decode(path, make_llm())
@@ -145,7 +185,7 @@ def rows_json(rows):
 
 
 @app.post("/api/compare")
-async def api_compare(file_a: UploadFile = File(...), file_b: UploadFile = File(...)):
+async def api_compare(file_a: UploadFile = File(...), file_b: UploadFile = File(...), _=guard()):
     pa, pb = await save_upload(file_a), await save_upload(file_b)
     try:
         llm = make_llm()
@@ -169,7 +209,7 @@ def api_eval():
 
 
 @app.post("/api/eval/live")
-def api_eval_live():
+def api_eval_live(_=guard("RATE_LIVE_EVAL_PER_HOUR", 2)):
     """Runs the real model on the golden set. Spends API credits."""
     try:
         return {**ev.run(), "mode": "live", "model": model_name()}

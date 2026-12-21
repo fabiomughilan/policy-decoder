@@ -73,3 +73,57 @@ def test_pages_include_theme_and_reduced_motion_guard():
     for path in ["/", "/decode", "/compare", "/dashboard"]:
         assert "/static/theme.css" in client.get(path).text and "/static/motion.js" in client.get(path).text
     assert "prefers-reduced-motion" in client.get("/static/theme.css").text
+
+
+# --- access control for paid endpoints ---
+def _file():
+    return {"file": ("p.txt", b"=== PAGE 1 ===\n" + b"Sum Insured: Rs. 5,00,000 per policy year. " * 3, "text/plain")}
+
+
+def _fresh():
+    from policy_decoder.web import app as web
+    web._hits.clear()
+    return web
+
+
+def test_password_required_when_configured(monkeypatch):
+    web = _fresh()
+    monkeypatch.setenv("APP_PASSWORD", "s3cret")
+    c = TestClient(web.app)
+    assert c.post("/api/decode", files=_file()).status_code == 401
+    assert c.post("/api/decode", files=_file(), headers={"x-app-password": "wrong"}).status_code == 401
+    assert c.post("/api/eval/live").status_code == 401
+
+
+def test_correct_password_passes_guard(monkeypatch):
+    web = _fresh()
+    monkeypatch.setenv("APP_PASSWORD", "s3cret")
+    monkeypatch.setattr(web, "make_llm", lambda key=None: web.FakeLLM({}))
+    r = TestClient(web.app).post("/api/decode", files=_file(), headers={"x-app-password": "s3cret"})
+    assert r.status_code != 401 and r.status_code != 429
+
+
+def test_disabled_on_vercel_without_password(monkeypatch):
+    web = _fresh()
+    monkeypatch.delenv("APP_PASSWORD", raising=False)
+    monkeypatch.setenv("VERCEL", "1")
+    assert TestClient(web.app).post("/api/decode", files=_file()).status_code == 503
+    assert TestClient(web.app).get("/api/decode/sample").status_code == 200  # free demo still works
+
+
+def test_hourly_rate_limit(monkeypatch):
+    web = _fresh()
+    monkeypatch.setenv("APP_PASSWORD", "pw")
+    monkeypatch.setenv("RATE_PER_HOUR", "2")
+    monkeypatch.setattr(web, "make_llm", lambda key=None: web.FakeLLM({}))
+    c, h = TestClient(web.app), {"x-app-password": "pw"}
+    codes = [c.post("/api/decode", files=_file(), headers=h).status_code for _ in range(3)]
+    assert codes[2] == 429 and 429 not in codes[:2]
+
+
+def test_password_brute_force_lockout(monkeypatch):
+    web = _fresh()
+    monkeypatch.setenv("APP_PASSWORD", "pw")
+    c = TestClient(web.app)
+    codes = [c.post("/api/eval/live", headers={"x-app-password": f"g{i}"}).status_code for i in range(10)]
+    assert codes[0] == 401 and codes[-1] == 429
