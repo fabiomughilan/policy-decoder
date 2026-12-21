@@ -38,3 +38,12 @@ python -m policy_decoder.cli data/samples/sample_health_policy.txt data/samples/
 Each field is marked same / different / only in one / not stated / unverified, with the source quote and page for both sides.
 Numbers (amounts, days, percentages) are compared in code, never by the model. Unverified values are excluded from the comparison.
 The ontology's `betterWhen` hint only adds a neutral note such as "lower is usually more favorable"; the tool does not recommend a policy.
+
+## Web app
+```
+pip install -r requirements.txt
+PYTHONPATH=src python -m uvicorn policy_decoder.web.app:app --port 8000
+```
+Pages: `/` landing, `/decode` upload + cited results, `/compare`, `/dashboard` (eval).
+"Try the sample" buttons use recorded answers (no API key, no cost). Real uploads need `.env` (see `.env.example`).
+Designed on Superdesign; limits: no scanned-PDF OCR, no auth or rate limiting, so do not expose it publicly with a paid API key as-is.

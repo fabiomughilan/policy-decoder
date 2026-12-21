@@ -3,3 +3,7 @@ pypdf
 rdflib
 langgraph
 pytest
+fastapi
+uvicorn
+python-multipart
+httpx

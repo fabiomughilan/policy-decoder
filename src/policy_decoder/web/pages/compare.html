@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="en"><head><title>Compare policies - Policy Decoder</title>{{HEAD}}</head>
+<body><div class="min-h-screen flex flex-col">{{HEADER}}
+<main class="flex-1 max-w-[1120px] w-full mx-auto px-6 py-8">
+  <h1 class="text-3xl font-semibold">Compare two policies</h1>
+  <p class="text-muted mt-1 mb-6">Differences are shown with the exact quote behind each side. This is information, not a recommendation.</p>
+  <div class="grid md:grid-cols-2 gap-4 mb-4">
+    <label class="dz reveal lift bg-surface rounded-card shadow-card p-6 cursor-pointer block"><span class="text-xs font-medium uppercase tracking-wide text-muted">Policy A</span><span id="na" class="block font-medium mt-1 text-primary">Choose PDF</span><input id="fa" type="file" accept=".pdf,.txt" class="sr-only"></label>
+    <label class="dz reveal lift bg-surface rounded-card shadow-card p-6 cursor-pointer block"><span class="text-xs font-medium uppercase tracking-wide text-muted">Policy B</span><span id="nb" class="block font-medium mt-1 text-primary">Choose PDF</span><input id="fb" type="file" accept=".pdf,.txt" class="sr-only"></label>
+  </div>
+  <div class="flex flex-wrap gap-3 mb-8">
+    <button id="go" class="btn-sun font-semibold h-[44px] px-6 rounded-input disabled:opacity-50">Compare</button>
+    <button id="sample" class="btn-plain bg-surface border border-border font-semibold h-[44px] px-6 rounded-input hover:bg-bg">Try the sample policies</button>
+  </div>
+  <div id="busy" class="hidden bg-surface rounded-card shadow-card border border-border p-8 mb-6" role="status"><p class="font-medium mb-4">Reading both policies...</p><div class="progress mb-6"><span></span></div><div class="space-y-3"><div class="shimmer h-10"></div><div class="shimmer h-10"></div><div class="shimmer h-10"></div></div></div>
+  <div id="err" class="hidden bg-surface border border-error rounded-card p-5 text-error mb-6" role="alert"></div>
+  <div id="out" class="hidden">
+    <div id="summary" class="flex flex-wrap gap-3 mb-4"></div>
+    <div class="accent-top bg-surface rounded-card shadow-card border border-border overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-bg text-left text-xs uppercase tracking-wide text-muted sticky top-0"><tr><th class="p-4 font-medium">Field</th><th id="ha" class="p-4 font-medium">Policy A</th><th id="hb" class="p-4 font-medium">Policy B</th><th class="p-4 font-medium">Status</th></tr></thead>
+        <tbody id="body" class="divide-y divide-border"></tbody>
+      </table>
+    </div>
+    <p class="text-muted text-xs mt-4">Numbers are compared by code, not by the AI. Values whose quote could not be verified are excluded from comparisons.</p>
+  </div>
+</main></div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const ST = {
+  same: ['Same', 'lucide:equal', 'bg-verified-bg text-verified-text'],
+  different: ['Different', 'lucide:git-compare', 'bg-different-bg text-different-text'],
+  only_a: ['Only in A', 'lucide:arrow-left', 'bg-neutral-bg text-neutral-text'],
+  only_b: ['Only in B', 'lucide:arrow-right', 'bg-neutral-bg text-neutral-text'],
+  neither: ['Not stated in either', 'lucide:minus', 'bg-neutral-bg text-neutral-text'],
+  unverified: ['Needs checking', 'lucide:alert-circle', 'bg-unverified-bg text-unverified-text'],
+};
+function badge(k, extra) {
+  const [t, icon, cls] = ST[k]; const b = el('span', 'inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-badge whitespace-nowrap pop ' + cls);
+  const i = document.createElement('iconify-icon'); i.setAttribute('icon', icon); if (extra == null) b.append(i, t); else { const n = el('span', 'tabular-nums', '0'); b.append(i, n, ' ' + t); window.countUp(n, extra, {ms: 700}); } return b;
+}
+function cell(f) {
+  const td = el('td', 'p-4 align-top');
+  if (f.value == null) { td.append(el('span', 'text-muted', 'Not stated')); return td; }
+  td.append(el('p', 'font-medium', f.value));
+  if (!f.verified) { td.append(el('p', 'text-xs text-unverified-text mt-1', 'Quote not found on cited page')); return td; }
+  const d = document.createElement('details'); d.className = 'mt-1';
+  d.append(el('summary', 'text-xs text-primary cursor-pointer', 'Source, page ' + f.page), el('p', 'text-xs italic mt-1 border-l-2 border-primary pl-2', '\u201C' + f.quote + '\u201D'));
+  td.append(d); return td;
+}
+function render(d) {
+  $('ha').textContent = d.a; $('hb').textContent = d.b;
+  const n = {}; d.rows.forEach(r => n[r.status] = (n[r.status] || 0) + 1);
+  const sum = $('summary'); sum.replaceChildren();
+  for (const k of ['same', 'different', 'only_a', 'only_b', 'unverified', 'neither']) if (n[k]) sum.append(badge(k, n[k]));
+  const body = $('body'); body.replaceChildren();
+  d.rows.forEach(r => {
+    const tr = el('tr', 'reveal ' + (r.status === 'different' ? 'bg-different-bg/40' : ''));
+    const f = el('td', 'p-4 align-top font-medium'); f.append(r.label); if (r.note) f.append(el('p', 'text-xs text-muted font-normal mt-1', r.note));
+    const st = el('td', 'p-4 align-top'); st.append(badge(r.status));
+    tr.append(f, cell(r.a), cell(r.b), st); body.append(tr);
+  });
+  $('out').classList.remove('hidden'); window.reveal($('body'), 45);
+}
+async function call(url, opts) {
+  $('err').classList.add('hidden'); $('out').classList.add('hidden'); $('busy').classList.remove('hidden'); $('go').disabled = true;
+  try { const r = await fetch(url, opts); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Something went wrong.'); render(j); }
+  catch (e) { $('err').textContent = e.message; $('err').classList.remove('hidden'); }
+  finally { $('busy').classList.add('hidden'); $('go').disabled = false; }
+}
+$('fa').onchange = () => $('na').textContent = $('fa').files[0]?.name || 'Choose PDF';
+$('fb').onchange = () => $('nb').textContent = $('fb').files[0]?.name || 'Choose PDF';
+$('go').onclick = () => {
+  if (!$('fa').files[0] || !$('fb').files[0]) { $('err').textContent = 'Choose both policies first.'; $('err').classList.remove('hidden'); return; }
+  const fd = new FormData(); fd.append('file_a', $('fa').files[0]); fd.append('file_b', $('fb').files[0]); call('/api/compare', {method: 'POST', body: fd});
+};
+$('sample').onclick = () => call('/api/compare/sample');
+</script></body></html>

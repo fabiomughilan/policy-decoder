@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="en"><head><title>Evaluation - Policy Decoder</title>{{HEAD}}</head>
+<body><div class="min-h-screen flex flex-col">{{HEADER}}
+<main class="flex-1 max-w-[1120px] w-full mx-auto px-6 py-8">
+  <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div><h1 class="text-3xl font-semibold">Evaluation</h1><p class="text-muted mt-1">How well the decoder matches hand-labeled answers, and whether every claim is grounded in the document.</p></div>
+    <div class="flex items-center gap-3"><span class="text-sm text-muted">Model: <strong id="model" class="text-ink">...</strong></span><button id="live" class="btn-sun font-semibold h-[44px] px-5 rounded-input disabled:opacity-50">Run live eval</button></div>
+  </div>
+  <div id="note" class="reveal bg-primary-tint text-sm rounded-card p-4 mb-6 flex gap-2"><iconify-icon icon="lucide:info" class="text-primary text-lg shrink-0"></iconify-icon><span id="noteText">Loading...</span></div>
+  <div id="err" class="hidden bg-surface border border-error rounded-card p-4 text-error mb-6" role="alert"></div>
+  <div id="tiles" class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8"></div>
+  <h2 class="font-semibold mb-3">Golden policies</h2>
+  <div class="bg-surface rounded-card shadow-card border border-border overflow-x-auto mb-8"><table class="w-full text-sm"><thead class="bg-bg text-left text-xs uppercase tracking-wide text-muted"><tr><th class="p-4 font-medium">Policy</th><th class="p-4 font-medium">Fields</th><th class="p-4 font-medium">Correct</th><th class="p-4 font-medium">Verified</th><th class="p-4 font-medium">Hallucinated</th></tr></thead><tbody id="pol" class="divide-y divide-border"></tbody></table></div>
+  <h2 class="font-semibold mb-3">Field results</h2>
+  <div id="fields" class="bg-surface rounded-card shadow-card border border-border divide-y divide-border"></div>
+</main></div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const pct = x => Math.round(x * 100) + '%';
+function tile(label, value, sub, bad, suffix) {
+  const d = el('div', 'reveal lift accent-top bg-surface rounded-card shadow-card border border-border p-5');
+  const v = el('p', 'text-3xl font-semibold mt-2 tabular-nums ' + (bad ? 'text-unverified-text' : ''), '0');
+  window.countUp(v, Number(value), {fmt: x => Math.round(x) + (suffix || '')});
+  d.append(el('p', 'text-xs font-medium uppercase tracking-wide text-muted', label), v, el('p', 'text-xs text-muted mt-1', sub)); return d;
+}
+function render(d) {
+  $('model').textContent = d.model;
+  $('noteText').textContent = d.mode === 'replay'
+    ? 'This view replays recorded answers. It proves the pipeline and the grounding checks work, but it does not measure the model. Run the live eval for real accuracy (uses API credits).'
+    : 'Live run: the real model was called on the golden set just now.';
+  const t = $('tiles'); t.replaceChildren(
+    tile('Field accuracy', Math.round(d.accuracy * 100), d.correct + ' of ' + d.fields + ' fields', false, '%'),
+    tile('Groundedness', Math.round(d.groundedness * 100), d.verified + ' of ' + d.stated + ' stated facts verified', false, '%'),
+    tile('Hallucinated', String(d.hallucinated), 'quotes not found in source', d.hallucinated > 0),
+    tile('Policies tested', String(d.policies.length), 'target: 50 real policies'),
+    tile('Fields checked', String(d.fields), 'per run'));
+  window.reveal($('tiles'), 70);
+  const pol = $('pol'); pol.replaceChildren(); const fl = $('fields'); fl.replaceChildren();
+  d.policies.forEach(p => {
+    const tr = el('tr'); [p.name, p.fields, p.correct, p.verified, p.hallucinated].forEach((v, i) => tr.append(el('td', 'p-4 ' + (i === 0 ? 'font-medium' : 'tabular-nums'), v))); pol.append(tr);
+    p.results.forEach(r => {
+      const row = el('div', 'p-4 flex items-start gap-3 reveal'); const i = document.createElement('iconify-icon');
+      i.setAttribute('icon', r.ok ? 'lucide:check-circle-2' : 'lucide:x-circle'); i.className = 'text-xl shrink-0 ' + (r.ok ? 'text-verified-text' : 'text-error');
+      const c = el('div'); c.append(el('p', 'font-medium text-sm', p.name + ' / ' + r.label), el('p', 'text-xs text-muted mt-0.5', 'Expected: ' + (r.expected ?? 'not stated') + '  |  Got: ' + (r.value ?? 'not stated') + (r.value && !r.verified ? '  (unverified)' : '')));
+      row.append(i, c); fl.append(row);
+    });
+  });
+  window.reveal($('fields'), 40);
+}
+async function load(url, method) {
+  $('err').classList.add('hidden'); $('live').disabled = true;
+  try { const r = await fetch(url, {method}); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Something went wrong.'); render(j); }
+  catch (e) { $('err').textContent = e.message; $('err').classList.remove('hidden'); }
+  finally { $('live').disabled = false; }
+}
+$('live').onclick = () => { if (confirm('This calls the real model and uses API credits. Continue?')) load('/api/eval/live', 'POST'); };
+load('/api/eval', 'GET');
+</script></body></html>

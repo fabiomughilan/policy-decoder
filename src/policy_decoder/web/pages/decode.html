@@ -1,0 +1,118 @@
+<!DOCTYPE html><html lang="en"><head><title>Decode a policy - Policy Decoder</title>{{HEAD}}</head>
+<body><div class="min-h-screen flex flex-col">{{HEADER}}
+<main class="flex-1 max-w-[1120px] w-full mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+  <section class="lg:col-span-4 flex flex-col gap-6">
+    <div class="reveal lift bg-surface rounded-card shadow-card p-6 border border-border">
+      <h2 class="text-lg font-semibold mb-4">Upload policy</h2>
+      <label id="drop" for="file" tabindex="0" class="dz rounded-input p-8 flex flex-col items-center text-center bg-bg/50 hover:bg-bg cursor-pointer mb-4">
+        <iconify-icon icon="lucide:file-up" class="text-4xl text-primary mb-3"></iconify-icon>
+        <span class="font-medium mb-1">Drop your policy PDF here</span>
+        <span class="text-muted text-sm mb-1">PDF up to 20 MB</span>
+        <span id="fname" class="text-primary text-sm font-medium"></span>
+        <input id="file" type="file" accept=".pdf,.txt" class="sr-only">
+      </label>
+      <p class="text-muted text-xs mb-5 flex items-start gap-2"><iconify-icon icon="lucide:shield-check" class="text-base shrink-0"></iconify-icon>The file is deleted from the server right after decoding. Its text is sent to the AI model to be read.</p>
+      <button id="go" class="w-full btn-sun font-semibold h-[44px] rounded-input disabled:opacity-50">Decode policy</button>
+      <button id="sample" class="w-full mt-3 btn-plain bg-surface border border-border font-semibold h-[44px] rounded-input hover:bg-bg">Try the sample policy</button>
+      <p class="text-muted text-xs mt-3">The sample uses recorded answers, so it needs no API key and costs nothing.</p>
+    </div>
+    <div id="check" class="hidden reveal lift bg-unverified-bg border border-border rounded-card p-5">
+      <h3 class="font-semibold text-unverified-text mb-2 flex items-center gap-2"><iconify-icon icon="lucide:alert-triangle"></iconify-icon>Things worth checking</h3>
+      <ul id="checkList" class="text-sm space-y-2"></ul>
+    </div>
+  </section>
+  <section class="lg:col-span-8">
+    <div id="empty" class="bg-surface rounded-card shadow-card border border-border p-10 text-center text-muted">
+      <iconify-icon icon="lucide:file-search" class="text-4xl text-primary mb-3"></iconify-icon>
+      <p class="font-medium text-ink">Your policy summary will appear here.</p>
+      <p class="text-sm mt-1">Every fact shows the exact quote and page it came from.</p>
+    </div>
+    <div id="busy" class="hidden bg-surface rounded-card shadow-card border border-border p-8" role="status">
+      <p class="font-medium mb-4">Reading your policy and checking every quote...</p>
+      <div class="progress mb-6"><span></span></div>
+      <div class="space-y-4"><div class="shimmer h-12"></div><div class="shimmer h-12"></div><div class="shimmer h-12"></div><div class="shimmer h-12"></div></div>
+    </div>
+    <div id="err" class="hidden bg-surface border border-error rounded-card p-5 text-error" role="alert"></div>
+    <div id="result" class="hidden accent-top bg-surface rounded-card shadow-card border border-border">
+      <div class="p-6 border-b border-border">
+        <p class="text-xs font-medium uppercase tracking-wide text-muted">Policy summary</p>
+        <h1 id="title" class="text-2xl font-semibold mt-1"></h1>
+        <div id="counts" class="flex flex-wrap gap-2 mt-3"></div>
+      </div>
+      <div id="rows" class="divide-y divide-border"></div>
+    </div>
+  </section>
+</main></div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const BADGE = {
+  verified:   ['Verified', 'lucide:check-circle-2', 'bg-verified-bg text-verified-text'],
+  unverified: ['Unverified', 'lucide:alert-circle', 'bg-unverified-bg text-unverified-text'],
+  none:       ['Not stated', 'lucide:minus', 'bg-neutral-bg text-neutral-text'],
+};
+function badge(kind, n) {
+  const [t, icon, cls] = BADGE[kind];
+  const b = el('span', 'inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-badge ' + cls + (kind === 'verified' ? ' pop' : ''));
+  const i = document.createElement('iconify-icon'); i.setAttribute('icon', icon); b.append(i, t); return b;
+}
+const kindOf = f => f.value == null ? 'none' : (f.verified ? 'verified' : 'unverified');
+const CHECKS = {
+  co_pay: 'You pay part of every eligible claim yourself.',
+  room_rent_limit: 'A room above this limit can shrink the payout for all other charges too.',
+  waiting_pre_existing: 'Conditions you already have may not be covered for this long.',
+  sub_limits: 'Some treatments are capped below the sum insured.',
+};
+function render(data) {
+  $('title').textContent = data.name;
+  const tally = {verified: 0, unverified: 0, none: 0};
+  const rows = $('rows'); rows.replaceChildren();
+  data.findings.forEach((f, idx) => {
+    const k = kindOf(f); tally[k]++;
+    const row = el('div', 'p-5 reveal');
+    const top = el('div', 'flex items-start justify-between gap-4');
+    const left = el('div');
+    left.append(el('p', 'text-xs font-medium uppercase tracking-wide text-muted', f.label),
+                el('p', 'font-semibold mt-1', f.value == null ? 'Not stated in this document' : f.value),
+                el('p', 'text-sm text-muted mt-1', f.description));
+    top.append(left, badge(k)); row.append(top);
+    if (k === 'unverified') row.append(el('p', 'text-sm text-unverified-text mt-3', "The AI's quote could not be found on the cited page. Check this one in your document."));
+    if (k === 'verified') {
+      const btn = el('button', 'mt-3 text-sm font-medium text-primary flex items-center gap-1', 'Source');
+      btn.setAttribute('aria-expanded', 'false');
+      const wrap = el('div', 'src'); const box = el('div', 'mt-3 border-l-2 border-primary pl-4'); const inner = el('div'); inner.append(box); wrap.append(inner);
+      box.append(el('span', 'inline-block text-xs font-semibold bg-primary-tint text-primary rounded-badge px-2 py-0.5 mb-2', 'Page ' + f.page), el('p', 'text-sm italic', '\u201C' + f.quote + '\u201D'));
+      btn.onclick = () => { const open = wrap.classList.toggle('open'); btn.setAttribute('aria-expanded', open); };
+      row.append(btn, wrap);
+    }
+    rows.append(row);
+  });
+  const counts = $('counts'); counts.replaceChildren();
+  for (const k of ['verified', 'unverified', 'none']) { const c = badge(k); const n = el('span', 'tabular-nums', '0'); c.append(' ', n); counts.append(c); window.countUp(n, tally[k], {ms: 700}); }
+  const list = $('checkList'); list.replaceChildren();
+  data.findings.filter(f => CHECKS[f.field] && f.value && f.verified).forEach(f => {
+    const li = el('li'); li.append(el('strong', '', f.label + ': '), document.createTextNode(f.value + '. ' + CHECKS[f.field])); list.append(li);
+  });
+  $('check').classList.toggle('hidden', !list.children.length);
+  $('empty').classList.add('hidden'); $('result').classList.remove('hidden'); window.reveal($('rows'), 55);
+}
+async function call(url, opts) {
+  $('err').classList.add('hidden'); $('result').classList.add('hidden'); $('empty').classList.add('hidden'); $('busy').classList.remove('hidden'); $('go').disabled = true;
+  try {
+    const r = await fetch(url, opts); const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'Something went wrong.');
+    render(j);
+  } catch (e) { $('err').textContent = e.message; $('err').classList.remove('hidden'); $('empty').classList.remove('hidden'); }
+  finally { $('busy').classList.add('hidden'); $('go').disabled = false; }
+}
+$('file').onchange = () => { $('fname').textContent = $('file').files[0] ? $('file').files[0].name : ''; };
+$('drop').addEventListener('dragover', e => e.preventDefault());
+$('drop').addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.files[0]) { $('file').files = e.dataTransfer.files; $('file').onchange(); } });
+$('drop').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
+$('go').onclick = () => {
+  const f = $('file').files[0];
+  if (!f) { $('err').textContent = 'Choose a PDF first.'; $('err').classList.remove('hidden'); return; }
+  const fd = new FormData(); fd.append('file', f); call('/api/decode', {method: 'POST', body: fd});
+};
+$('sample').onclick = () => call('/api/decode/sample');
+</script></body></html>

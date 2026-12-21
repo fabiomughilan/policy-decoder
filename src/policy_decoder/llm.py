@@ -1,6 +1,18 @@
 """LLM access behind a tiny interface so tests can swap in a deterministic fake."""
-import json
+import json, os
+from pathlib import Path
 from typing import Protocol
+
+
+def load_env(path: Path | None = None) -> None:
+    """Load KEY=VALUE lines from the project's .env (git-ignored) without overriding real env vars."""
+    path = path or Path(__file__).resolve().parents[2] / ".env"
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip())
 
 
 class LLM(Protocol):
@@ -8,10 +20,13 @@ class LLM(Protocol):
 
 
 class AnthropicLLM:
-    def __init__(self, model: str = "claude-opus-5-5"):
+    def __init__(self, model: str | None = None):
         import anthropic
-        self.client = anthropic.Anthropic()  # ANTHROPIC_API_KEY from environment
-        self.model = model
+        load_env()
+        base, key = os.environ.get("LLM_BASE_URL"), os.environ.get("LLM_API_KEY")
+        # Custom Anthropic-compatible endpoint if LLM_BASE_URL is set; otherwise the default Anthropic API.
+        self.client = anthropic.Anthropic(base_url=base, api_key=key) if base else anthropic.Anthropic()
+        self.model = model or os.environ.get("LLM_MODEL", "claude-opus-5-5")
 
     def complete(self, prompt: str) -> str:
         msg = self.client.messages.create(model=self.model, max_tokens=8000,

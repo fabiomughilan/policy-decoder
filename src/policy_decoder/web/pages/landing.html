@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Policy Decoder - Understand Your Insurance Policy</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta name="view-transition" content="same-origin">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            bg: '#F6F8FB',
+            surface: '#FFFFFF',
+            border: '#E3E8EF',
+            ink: '#0E1F3A',
+            muted: '#5B6B82',
+            primary: {
+              DEFAULT: '#1F5EFF',
+              hover: '#1849CC',
+              tint: '#EAF0FF',
+            },
+            verified: {
+              text: '#0F7A55',
+              bg: '#E6F5EE',
+            },
+            unverified: {
+              text: '#A15C07',
+              bg: '#FDF1DC',
+            },
+            different: {
+              text: '#1F5EFF',
+              bg: '#EAF0FF',
+            },
+            neutral: {
+              text: '#5B6B82',
+              bg: '#EEF1F5',
+            },
+            error: '#C2362B',
+          },
+          boxShadow: {
+            card: '0 1px 2px rgba(14,31,58,0.06), 0 4px 16px rgba(14,31,58,0.05)',
+          },
+          borderRadius: {
+            card: '14px',
+            input: '10px', 
+            badge: '999px',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F6F8FB;
+      color: #0E1F3A;
+    }
+    @view-transition { navigation: auto; }
+    ::view-transition-old(main-nav), ::view-transition-new(main-nav) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+    ::view-transition-old(main-content) {
+      animation: 0.25s ease-out both fade-out;
+    }
+    ::view-transition-new(main-content) {
+      animation: 0.25s ease-in 0.1s both fade-in;
+    }
+    @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  </style>
+<link rel="stylesheet" href="/static/theme.css"><script src="/static/motion.js" defer></script>
+</head>
+<body>
+  <div class="min-h-screen bg-bg flex flex-col">
+    <!-- Disclaimer Bar -->
+    <div class="bg-neutral-bg text-neutral-text text-xs font-medium py-2 px-6 text-center tracking-wide uppercase">
+      Educational, not insurance advice.
+    </div>
+
+    <!-- Top Bar (Persistent) -->
+    <header class="bg-surface border-b border-border px-6 py-4 flex items-center justify-between sticky top-0 z-40" style="view-transition-name: main-nav">
+      <div class="flex items-center gap-8">
+        <a href="/" id="logo-link" class="text-ink font-semibold text-xl flex items-center gap-2">
+          <iconify-icon icon="lucide:file-search" class="text-primary text-2xl"></iconify-icon>
+          Policy Decoder
+        </a>
+        <nav class="hidden md:flex items-center gap-6">
+          <a href="/decode" id="nav-decode" class="text-muted hover:text-ink font-medium text-sm transition-colors">Decode</a>
+          <a href="/compare" id="nav-compare" class="text-muted hover:text-ink font-medium text-sm transition-colors">Compare</a>
+          <a href="#how-it-works" id="nav-how" class="text-muted hover:text-ink font-medium text-sm transition-colors">How it works</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="/decode" id="nav-cta-header" class="btn-sun text-sm font-semibold px-4 py-2 rounded-input">
+          Get started
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1" style="view-transition-name: main-content">
+      <!-- Hero Section -->
+      <div class="relative overflow-hidden wash-bg"><span class="blob blob-1"></span><span class="blob blob-2"></span><span class="blob blob-3"></span>
+      <section class="relative max-w-[1120px] mx-auto px-6 py-16 md:py-24 flex flex-col items-center text-center">
+        <h1 class="reveal text-4xl md:text-5xl lg:text-6xl font-semibold text-ink mb-6 max-w-[800px] leading-tight tracking-tight">
+          Understand your insurance policy, <span class="sunrise-text">with proof for every answer.</span>
+        </h1>
+        <p class="text-lg md:text-xl text-muted mb-10 max-w-[640px] leading-relaxed">
+          We read your policy and show you the exact quote and page behind every fact. No hidden terms, no made-up answers.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4">
+          <a href="/decode" id="hero-decode-link" class="btn-sun font-semibold h-[48px] px-8 rounded-input flex items-center justify-center text-base">
+            Decode a policy
+          </a>
+          <a href="#how-it-works" id="hero-how-link" class="bg-surface border border-border text-ink font-semibold h-[48px] px-8 rounded-input hover:bg-bg transition-all flex items-center justify-center text-base">
+            See how it works
+          </a>
+        </div>
+
+        <!-- Product Preview Card (Simplified version of the app) -->
+        <div class="mt-16 w-full max-w-[800px] bg-surface rounded-card shadow-card border border-border overflow-hidden text-left">
+          <div class="px-6 py-4 border-b border-border bg-bg/50 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+              <div class="w-3 h-3 rounded-full bg-red-400/20 border border-red-400"></div>
+              <div class="w-3 h-3 rounded-full bg-amber-400/20 border border-amber-400"></div>
+              <div class="w-3 h-3 rounded-full bg-green-400/20 border border-green-400"></div>
+            </div>
+            <span class="text-xs font-medium text-muted uppercase tracking-widest">Policy Summary Preview</span>
+          </div>
+          <div class="p-6 space-y-6">
+            <div class="flex justify-between items-start">
+              <div>
+                <h3 class="text-lg font-semibold text-ink">Example Health Shield Policy</h3>
+                <p class="text-xs text-muted">Decoded from 42 pages</p>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-badge bg-verified-bg text-verified-text text-xs font-medium">
+                <iconify-icon icon="lucide:check-circle-2"></iconify-icon>
+                Verified Result
+              </span>
+            </div>
+            <div class="p-4 bg-bg border border-border rounded-input">
+              <p class="text-xs font-medium text-muted uppercase tracking-wide mb-2">Sum Insured</p>
+              <div class="flex items-center justify-between">
+                <p class="text-xl font-semibold text-ink">Rs. 5,00,000</p>
+                <span class="text-primary text-xs font-medium underline">See Source (p.12)</span>
+              </div>
+            </div>
+            <div class="space-y-4">
+              <div class="flex items-center justify-between py-2 border-b border-border">
+                <span class="text-sm text-ink">Initial waiting period</span>
+                <span class="text-sm font-semibold">30 days</span>
+              </div>
+              <div class="flex items-center justify-between py-2 border-b border-border">
+                <span class="text-sm text-ink">Pre-existing disease</span>
+                <span class="text-sm font-semibold">36 months</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      </div>
+
+      <!-- Steps Section -->
+      <section id="how-it-works" class="bg-surface border-y border-border py-20">
+        <div class="max-w-[1120px] mx-auto px-6">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+            <div class="reveal lift flex flex-col items-center text-center rounded-card p-4">
+              <div class="w-14 h-14 rounded-full bg-primary-tint text-primary flex items-center justify-center mb-6">
+                <iconify-icon icon="lucide:upload" class="text-2xl"></iconify-icon>
+              </div>
+              <h3 class="text-xl font-semibold text-ink mb-3">1. Upload</h3>
+              <p class="text-muted leading-relaxed">Drop your policy PDF. The file is deleted right after decoding. Its text is sent to an AI model to be read.</p>
+            </div>
+            <div class="reveal lift flex flex-col items-center text-center rounded-card p-4">
+              <div class="w-14 h-14 rounded-full bg-primary-tint text-primary flex items-center justify-center mb-6">
+                <iconify-icon icon="lucide:eye" class="text-2xl"></iconify-icon>
+              </div>
+              <h3 class="text-xl font-semibold text-ink mb-3">2. Read</h3>
+              <p class="text-muted leading-relaxed">Our system analyzes the legal jargon and extracts key facts into plain English.</p>
+            </div>
+            <div class="reveal lift flex flex-col items-center text-center rounded-card p-4">
+              <div class="w-14 h-14 rounded-full bg-primary-tint text-primary flex items-center justify-center mb-6">
+                <iconify-icon icon="lucide:shield-check" class="text-2xl"></iconify-icon>
+              </div>
+              <h3 class="text-xl font-semibold text-ink mb-3">3. Verify</h3>
+              <p class="text-muted leading-relaxed">Check the source quote for every single fact to ensure the math and terms are correct.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Badges Explanation -->
+      <section class="reveal py-20">
+        <div class="max-w-[900px] mx-auto px-6 text-center">
+          <h2 class="text-3xl font-semibold text-ink mb-12">Transparency you can see</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div class="bg-surface border border-border p-6 rounded-card">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-badge bg-verified-bg text-verified-text text-sm font-medium mb-4">
+                <iconify-icon icon="lucide:check"></iconify-icon>
+                Verified
+              </span>
+              <p class="text-sm text-muted">We found an exact match and quote in the document to prove this fact.</p>
+            </div>
+            <div class="bg-surface border border-border p-6 rounded-card">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-badge bg-unverified-bg text-unverified-text text-sm font-medium mb-4">
+                <iconify-icon icon="lucide:alert-circle"></iconify-icon>
+                Unverified
+              </span>
+              <p class="text-sm text-muted">A fact was extracted but we couldn't find a definitive quote to back it up.</p>
+            </div>
+            <div class="bg-surface border border-border p-6 rounded-card">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-badge bg-neutral-bg text-neutral-text text-sm font-medium mb-4">
+                <iconify-icon icon="lucide:minus"></iconify-icon>
+                Not stated
+              </span>
+              <p class="text-sm text-muted">This information is missing or not mentioned anywhere in your policy document.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Compare Feature Block -->
+      <section class="bg-bg border-y border-border py-20 overflow-hidden">
+        <div class="max-w-[1120px] mx-auto px-6">
+          <div class="flex flex-col lg:flex-row items-center gap-16">
+            <div class="flex-1">
+              <h2 class="text-3xl font-semibold text-ink mb-6">Compare two policies side-by-side</h2>
+              <p class="text-lg text-muted mb-8">
+                Choosing between two plans? Upload both and see exactly where the coverage differs, field by field.
+              </p>
+              <a href="/compare" id="cta-compare-section" class="inline-flex items-center gap-2 text-primary font-semibold hover:underline">
+                Try policy comparison
+                <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+              </a>
+            </div>
+            <div class="flex-1 w-full bg-surface border border-border rounded-card shadow-card overflow-hidden">
+              <table class="w-full text-left text-sm">
+                <thead>
+                  <tr class="bg-bg/50 border-b border-border">
+                    <th class="p-4 font-medium text-muted">Feature</th>
+                    <th class="p-4 font-medium text-ink">Policy A</th>
+                    <th class="p-4 font-medium text-ink">Policy B</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border">
+                  <tr>
+                    <td class="p-4 text-muted">Sum Insured</td>
+                    <td class="p-4 font-medium">5L</td>
+                    <td class="p-4 font-medium bg-primary-tint text-primary">10L</td>
+                  </tr>
+                  <tr>
+                    <td class="p-4 text-muted">Co-pay</td>
+                    <td class="p-4 font-medium">20%</td>
+                    <td class="p-4 font-medium">None</td>
+                  </tr>
+                  <tr>
+                    <td class="p-4 text-muted">Room Rent</td>
+                    <td class="p-4 font-medium">1% Limit</td>
+                    <td class="p-4 font-medium bg-primary-tint text-primary">No Limit</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Trust Section -->
+      <section class="reveal py-20">
+        <div class="max-w-[1120px] mx-auto px-6">
+          <div class="text-center mb-16">
+            <h2 class="text-3xl font-semibold text-ink mb-4">Built to avoid made-up answers</h2>
+            <p class="text-muted max-w-[600px] mx-auto">We don't use AI to guess. We use code to extract and verify facts directly from your policy document.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="p-8 bg-surface border border-border rounded-card">
+              <iconify-icon icon="lucide:quote" class="text-3xl text-primary mb-6"></iconify-icon>
+              <h4 class="text-lg font-semibold mb-2">Every fact quoted</h4>
+              <p class="text-sm text-muted leading-relaxed">We never summarize without showing you the exact text from the PDF. You remain the final judge.</p>
+            </div>
+            <div class="p-8 bg-surface border border-border rounded-card">
+              <iconify-icon icon="lucide:flag" class="text-3xl text-primary mb-6"></iconify-icon>
+              <h4 class="text-lg font-semibold mb-2">Unverified claims flagged</h4>
+              <p class="text-sm text-muted leading-relaxed">If the math doesn't add up or the source is ambiguous, we flag it as unverified immediately.</p>
+            </div>
+            <div class="p-8 bg-surface border border-border rounded-card">
+              <iconify-icon icon="lucide:binary" class="text-3xl text-primary mb-6"></iconify-icon>
+              <h4 class="text-lg font-semibold mb-2">Code-driven math</h4>
+              <p class="text-sm text-muted leading-relaxed">Numbers like premiums and co-pays are computed by strict code logic, not open-ended AI models.</p>
+            </div>
+          </div>
+          
+          <div class="mt-16 p-6 bg-neutral-bg border border-border rounded-card max-w-[800px] mx-auto">
+            <h4 class="text-xs font-semibold text-muted uppercase tracking-widest mb-3 flex items-center gap-2">
+              <iconify-icon icon="lucide:info"></iconify-icon>
+              Honest Limits
+            </h4>
+            <p class="text-sm text-muted leading-relaxed">
+              Policy Decoder is designed for standard Health and Life insurance PDFs. It may struggle with handwritten documents, blurry scans, or extremely complex commercial riders. Always refer to your original policy for legal claims.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-surface border-t border-border py-12">
+      <div class="max-w-[1120px] mx-auto px-6">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
+          <div>
+            <div class="flex items-center gap-2 text-ink font-semibold mb-4">
+              <iconify-icon icon="lucide:file-search" class="text-primary"></iconify-icon>
+              Policy Decoder
+            </div>
+            <p class="text-sm text-muted">Making insurance transparent for everyone.</p>
+          </div>
+          <div class="flex gap-8">
+            <a href="https://github.com/fabiomughilan/policy-decoder" id="footer-github" class="text-muted hover:text-primary transition-colors flex items-center gap-2 text-sm">
+              <iconify-icon icon="lucide:github"></iconify-icon>
+              GitHub
+            </a>
+          </div>
+        </div>
+        <div class="mt-12 pt-8 border-t border-border text-center">
+          <p class="text-xs text-muted font-medium uppercase tracking-widest">Educational, not insurance advice.</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
