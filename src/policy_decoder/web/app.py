@@ -121,10 +121,12 @@ def make_llm(key: str | None = None):
     """Demo mode (sample policies) replays recorded answers: no API key, no cost."""
     if key:
         return FakeLLM(json.loads(FAKES[key].read_text(encoding="utf-8")))
+    if not (os.environ.get("LLM_API_KEY") or os.environ.get("ANTHROPIC_API_KEY")):
+        raise HTTPException(503, "The AI model is not configured on this server (no API key).")
     try:
         return AnthropicLLM()
-    except Exception as e:
-        raise HTTPException(503, f"Model is not configured: {e}")
+    except Exception:
+        raise HTTPException(503, "The AI model is not configured correctly on this server.")
 
 
 async def save_upload(up: UploadFile) -> Path:
